@@ -96,7 +96,12 @@ fun attemptAutoSignIn(
     onUnauthenticated: () -> Unit,
     scope: CoroutineScope
 ) {
-    if (Firebase.auth.currentUser != null) {
+    val existingUser = try {
+        Firebase.auth.currentUser
+    } catch (_: IllegalStateException) {
+        null
+    }
+    if (existingUser != null) {
         onAuthSuccess()
         return
     }
