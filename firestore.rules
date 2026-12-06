@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.preferredUnit in ['MG_DL', 'MMOL_L'] &&
+             data.targetLowMgDl is int &&
+             data.targetLowMgDl >= 40 &&
+             data.targetLowMgDl <= 150 &&
+             data.targetHighMgDl is int &&
+             data.targetHighMgDl >= 100 &&
+             data.targetHighMgDl <= 350 &&
+             data.targetHighMgDl > data.targetLowMgDl &&
+             data.fastingTargetHighMgDl is int &&
+             data.fastingTargetHighMgDl >= 70 &&
+             data.fastingTargetHighMgDl <= 200 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidGlucoseReading(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.valueMgDl is int &&
+             data.valueMgDl >= 20 &&
+             data.valueMgDl <= 800 &&
+             data.context in ['FASTING', 'BEFORE_MEAL', 'AFTER_MEAL', 'BEDTIME', 'RANDOM'] &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 240)) &&
+             data.recordedAt is timestamp &&
+             data.recordedAt <= request.time + duration.value(10, 'm') &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'preferredUnit', 'targetLowMgDl', 'targetHighMgDl', 'fastingTargetHighMgDl', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'preferredUnit', 'targetLowMgDl', 'targetHighMgDl', 'fastingTargetHighMgDl', 'createdAt', 'updatedAt']) &&
+                       isValidUserSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['preferredUnit', 'targetLowMgDl', 'targetHighMgDl', 'fastingTargetHighMgDl', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /readings/{readingId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(readingId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(readingId) &&
+                         incoming().keys().hasAll(['userId', 'valueMgDl', 'context', 'recordedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'valueMgDl', 'context', 'note', 'recordedAt', 'createdAt', 'updatedAt']) &&
+                         isValidGlucoseReading(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(readingId) &&
+                         isValidGlucoseReading(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['valueMgDl', 'context', 'note', 'recordedAt', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(readingId);
+      }
+    }
+  }
+}

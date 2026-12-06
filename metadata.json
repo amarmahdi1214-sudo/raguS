@@ -1,0 +1,6 @@
+{
+  "name": "GlucoTrack",
+  "description": "Daily blood sugar tracking and historical glucose data visualization app",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "UserGlucoseSettings": {
+      "title": "UserGlucoseSettings",
+      "description": "User preferences for blood glucose display units and target range thresholds.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user ID owning these settings."
+        },
+        "preferredUnit": {
+          "type": "string",
+          "enum": ["MG_DL", "MMOL_L"],
+          "description": "Preferred glucose display unit."
+        },
+        "targetLowMgDl": {
+          "type": "integer",
+          "description": "Lower bound of target glucose range in mg/dL."
+        },
+        "targetHighMgDl": {
+          "type": "integer",
+          "description": "Upper bound of target glucose range in mg/dL."
+        },
+        "fastingTargetHighMgDl": {
+          "type": "integer",
+          "description": "Upper bound of fasting target glucose range in mg/dL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "preferredUnit",
+        "targetLowMgDl",
+        "targetHighMgDl",
+        "fastingTargetHighMgDl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GlucoseReading": {
+      "title": "GlucoseReading",
+      "description": "A single blood sugar measurement recorded by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user ID owning this reading."
+        },
+        "valueMgDl": {
+          "type": "integer",
+          "description": "Blood sugar value normalized in mg/dL (20..800)."
+        },
+        "context": {
+          "type": "string",
+          "enum": ["FASTING", "BEFORE_MEAL", "AFTER_MEAL", "BEDTIME", "RANDOM"],
+          "description": "Meal or daily timing context for the reading."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note about meal, exercise, or medication (max 240 chars)."
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the blood sugar reading was taken."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "valueMgDl",
+        "context",
+        "recordedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserGlucoseSettings"
+      },
+      "description": "Stores each user's glucose target ranges and unit preferences."
+    },
+    "/users/{userId}/readings/{readingId}": {
+      "schema": {
+        "$ref": "#/entities/GlucoseReading"
+      },
+      "description": "Stores the user's chronological blood sugar readings."
+    }
+  }
+}

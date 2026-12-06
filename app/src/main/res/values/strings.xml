@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">GlucoTrack</string>
+
+    <!-- Navigation & Actions -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_history">History</string>
+    <string name="action_log_reading">Log Reading</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_settings">Target Settings</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_title">Track every sugar reading with clarity</string>
+    <string name="auth_subtitle">Log daily glucose levels, spot meal patterns, and visualize your time-in-range securely in the cloud.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+
+    <!-- Overview & Analytics -->
+    <string name="label_latest_reading">Latest Reading</string>
+    <string name="label_no_readings_title">Start your daily glucose log</string>
+    <string name="label_no_readings_subtitle">Tap Log Reading below to record your first fasting, pre-meal, or post-meal blood sugar reading.</string>
+    <string name="label_glucose_trend">Glucose Trend</string>
+    <string name="label_time_in_range">Time in Range</string>
+    <string name="label_meal_context_avg">By Meal Context</string>
+    <string name="label_daily_spread">Daily Min / Max Spread</string>
+    <string name="label_recent_readings">Recent Readings</string>
+    <string name="label_see_all">See All</string>
+
+    <!-- Form & Settings -->
+    <string name="title_new_reading">Log Blood Sugar</string>
+    <string name="title_edit_reading">Edit Reading</string>
+    <string name="title_target_settings">Target Range &amp; Units</string>
+    <string name="label_note_optional">Note (optional)</string>
+    <string name="hint_note">Meal, exercise, medication…</string>
+    <string name="cd_hero_illustration">Glucose rhythm wellness illustration</string>
+    <string name="cd_settings">Target range and unit settings</string>
+    <string name="cd_add_reading">Log new blood sugar reading</string>
+</resources>
